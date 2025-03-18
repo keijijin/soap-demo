@@ -1,0 +1,10 @@
+quarkus:
+  cxf:
+    path: /ws
+    services:
+      - class: com.sample.MyServiceImpl
+        wsdl: classpath:wsdl/MyService.wsdl
+    endpoint: 
+      /MyService: 
+        implementor: com.sample.MyServiceImpl
+        wsdl: classpath:wsdl/MyService.wsdl

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://schemas.xmlsoap.org/wsdl/"
+    xmlns:tns="http://sample.com/"
+    xmlns:xsd="http://www.w3.org/2001/XMLSchema"
+    xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/"
+    xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/"
+    targetNamespace="http://sample.com/">
+
+    <types>
+        <schema xmlns="http://www.w3.org/2001/XMLSchema" targetNamespace="http://sample.com/">
+            <element name="sayHello">
+                <complexType>
+                    <sequence>
+                        <element name="name" type="string" />
+                    </sequence>
+                </complexType>
+            </element>
+
+            <element name="sayHelloResponse">
+                <complexType>
+                    <sequence>
+                        <element name="greeting" type="xsd:string" />
+                    </sequence>
+                </complexType>
+            </element>
+        </schema>
+    </types>
+
+    <message name="sayHelloRequest">
+        <part name="parameters" element="tns:sayHello" />
+    </message>
+    <message name="sayHelloResponse">
+        <part name="parameters" element="tns:sayHelloResponse" />
+    </message>
+
+    <!-- PortType Definitions -->
+    <portType name="MyService">
+        <operation name="sayHello">
+            <input message="tns:sayHelloRequest" />
+            <output message="tns:sayHelloResponse" />
+        </operation>
+    </portType>
+
+
+    <!-- Binding Definitions -->
+    <binding name="MyServiceSoapBinding" type="tns:MyService">
+        <soap:binding style="document" transport="http://schemas.xmlsoap.org/soap/http" />
+        <operation name="sayHello">
+            <soap:operation soapAction="" />
+            <input>
+                <soap:body use="literal" />  <!-- `use="literal"` に修正 -->
+            </input>
+            <output>
+                <soap:body use="literal" />
+            </output>
+        </operation>
+    </binding>
+
+    <!-- Service Definitions -->
+    <service name="MyService">
+        <port name="MyServiceImplPort" binding="tns:MyServiceSoapBinding">
+            <soap:address location="http://localhost:8080/ws/MyService" />
+        </port>
+    </service>
+</definitions>

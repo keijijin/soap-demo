@@ -1,0 +1,7 @@
+quarkus:
+  cxf:
+    clients:
+      myService:
+        wsdl: classpath:wsdl/myService.wsdl
+      myServiceClass:
+        class: com.sample.MyService

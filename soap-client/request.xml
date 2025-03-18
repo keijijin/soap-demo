@@ -1,0 +1,9 @@
+<soapenv:Envelope xmlns:soapenv="http://schemas.xmlsoap.org/soap/envelope/"
+                  xmlns:tns="http://sample.com/">
+   <soapenv:Header/>
+   <soapenv:Body>
+      <tns:sayHello>
+         <name>John</name>  <!-- 名前空間を適用せず `name` だけにする -->
+      </tns:sayHello>
+   </soapenv:Body>
+</soapenv:Envelope>

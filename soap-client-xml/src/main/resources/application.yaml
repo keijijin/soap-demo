@@ -1,0 +1,13 @@
+quarkus:
+  cxf:
+    endpoint:
+      - path: /ws/MyService
+        implementor: com.sample.MyServiceImpl
+    client:
+      myService:
+        wsdl: classpath:wsdl/MyService.wsdl
+camel:
+  main:
+    routes-include-pattern: "camel-context.xml"
+  routes-discovery:
+    enabled: true
