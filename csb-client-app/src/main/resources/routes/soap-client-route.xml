@@ -1,0 +1,24 @@
+<camel xmlns="http://camel.apache.org/schema/xmlio">
+  <route id="soap-client-route">
+    <from uri="direct:callSoapService"/>
+    <setHeader name="operationName">
+      <constant>sayHello</constant>
+    </setHeader>
+    <setBody>
+      <simple>${body}</simple>
+    </setBody>
+    <to uri="cxf://http://localhost:8080/ws/MyService?serviceClass=com.sample.MyService"/>
+    <log message="SOAP Response: ${body}"/>
+  </route>
+    <route id="soap-client-route-test">
+    <from uri="direct:callTestService"/>
+    <setHeader name="operationName">
+      <constant>sayHello</constant>
+    </setHeader>
+    <setBody>
+      <simple>${body}</simple>
+    </setBody>
+    <to uri="cxf://http://10.255.255.1:9999/ws/MyService?serviceClass=com.sample.MyService"/>
+    <log message="SOAP Response: ${body}"/>
+  </route>
+</camel>

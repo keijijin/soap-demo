@@ -1,0 +1,51 @@
+apiVersion: tekton.dev/v1beta1
+kind: Pipeline
+metadata:
+  name: build-deploy-pipeline
+spec:
+  params:
+    - name: GIT_REPO
+      type: string
+    - name: DESTINATION_IMAGE
+      type: string
+    - name: CONTEXT_DIR
+      type: string
+      default: "."
+  workspaces:
+    - name: source
+  tasks:
+    - name: clone-repo
+      taskRef:
+        name: clone-repo
+      params:
+        - name: GIT_REPO
+          value: $(params.GIT_REPO)
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: build-app
+      taskRef:
+        name: build-app
+      runAfter:
+        - clone-repo
+      params:
+        - name: CONTEXT_DIR
+          value: $(params.CONTEXT_DIR)
+      workspaces:
+        - name: source
+          workspace: source
+
+    - name: build-image
+      taskRef:
+        name: build-image
+      runAfter:
+        - build-app
+      params:
+        - name: DESTINATION_IMAGE
+          value: $(params.DESTINATION_IMAGE)
+        - name: CONTEXT_DIR
+          value: $(params.CONTEXT_DIR)
+      workspaces:
+        - name: source
+          workspace: source

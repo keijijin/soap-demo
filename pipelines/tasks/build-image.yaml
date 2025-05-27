@@ -1,0 +1,39 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: build-image
+spec:
+  params:
+    - name: DESTINATION_IMAGE
+      type: string
+    - name: CONTEXT_DIR
+      type: string
+      default: "."
+  workspaces:
+    - name: source
+  steps:
+    - name: build-and-push
+      image: quay.io/buildah/stable
+      workingDir: $(workspaces.source.path)
+      securityContext:
+        privileged: true
+      script: |
+        #!/bin/sh
+        echo "Building container image..."
+        cd $(params.CONTEXT_DIR)
+        
+        # コンテナレジストリにログイン
+        buildah login -u $(cat /auth/.dockerconfigjson | jq -r '.auths."quay.io".username') \
+                     -p $(cat /auth/.dockerconfigjson | jq -r '.auths."quay.io".password') \
+                     quay.io
+                     
+        # イメージのビルドとプッシュ
+        buildah bud -t $(params.DESTINATION_IMAGE) .
+        buildah push $(params.DESTINATION_IMAGE)
+      volumeMounts:
+        - name: registry-auth
+          mountPath: /auth
+  volumes:
+    - name: registry-auth
+      secret:
+        secretName: quay-auth

@@ -1,0 +1,27 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: build-app
+spec:
+  params:
+    - name: CONTEXT_DIR
+      type: string
+      default: "."
+  workspaces:
+    - name: source
+  steps:
+    - name: build
+      image: quay.io/keijijin123/maven-openjdk-21
+      workingDir: $(workspaces.source.path)
+      securityContext:
+        privileged: true
+      env:
+        - name: MAVEN_OPTS
+          value: "-Dmaven.repo.local=/workspace/maven-repo"
+      script: |
+        #!/bin/sh
+        echo "Building application..."
+        mvn clean package -DskipTests
+
+        echo "Checking if target/quarkus-app exists..."
+        ls -l target/quarkus-app/ || echo "Directory not found!"

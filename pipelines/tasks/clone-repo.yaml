@@ -1,0 +1,25 @@
+apiVersion: tekton.dev/v1beta1
+kind: Task
+metadata:
+  name: clone-repo
+spec:
+  params:
+    - name: GIT_REPO
+      type: string
+  workspaces:
+    - name: source
+  steps:
+    - name: clone
+      image: alpine/git
+      script: |
+        #!/bin/sh
+        if [ -d "$(workspaces.source.path)/.git" ]; then
+          echo "Repository already exists. Pulling latest changes..."
+          cd $(workspaces.source.path)
+          git reset --hard
+          git clean -fd
+          git pull origin $(git rev-parse --abbrev-ref HEAD)
+        else
+          echo "Cloning repository..."
+          git clone $(params.GIT_REPO) $(workspaces.source.path)
+        fi
